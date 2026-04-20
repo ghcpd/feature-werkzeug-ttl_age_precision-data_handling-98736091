@@ -1194,13 +1194,11 @@ def dump_age(age: timedelta | int | None = None) -> str | None:
                 a :class:`datetime.timedelta` object, or,
                 if the age is unknown, `None` (default).
 
-    .. versionchanged:: 3.2
-        Preserves sub-second precision from timedelta values.
     """
     if age is None:
         return None
     if isinstance(age, timedelta):
-        age = age.total_seconds()
+        age = int(age.total_seconds())
     else:
         age = int(age)
 
