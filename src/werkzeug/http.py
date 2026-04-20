@@ -1200,7 +1200,7 @@ def dump_age(age: timedelta | int | None = None) -> str | None:
     if age is None:
         return None
     if isinstance(age, timedelta):
-        age = age.total_seconds()
+        age = int(age.total_seconds())
     else:
         age = int(age)
 
