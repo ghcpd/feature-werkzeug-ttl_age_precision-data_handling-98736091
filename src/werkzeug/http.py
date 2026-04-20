@@ -1195,7 +1195,7 @@ def dump_age(age: timedelta | int | None = None) -> str | None:
                 if the age is unknown, `None` (default).
 
     .. versionchanged:: 3.2
-        Preserves sub-second precision from timedelta values.
+        ``timedelta`` values are converted to integer seconds.
     """
     if age is None:
         return None
@@ -1207,7 +1207,7 @@ def dump_age(age: timedelta | int | None = None) -> str | None:
     if age < 0:
         raise ValueError("age cannot be negative")
 
-    return str(age)
+    return str(int(age))
 
 
 def is_resource_modified(

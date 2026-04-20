@@ -1,0 +1,777 @@
+# 🤖 Copilot CLI Session
+
+> [!NOTE]
+> - **Session ID:** `c2b4ba68-479d-4727-a32f-2ba596725fea`  
+> - **Started:** 4/20/2026, 7:44:39 AM  
+> - **Duration:** 2m 8s  
+> - **Exported:** 4/20/2026, 7:46:47 AM  
+
+---
+
+<sub>⏱️ 1s</sub>
+
+### 👤 User
+
+Read the file /tmp/prompt_f5b74d97.txt for your full task instructions. Follow them precisely.
+
+---
+
+<sub>⏱️ 14s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/prompt_f5b74d97.txt.**
+
+/tmp/prompt_f5b74d97.txt
+
+<details>
+<summary>56 lines</summary>
+
+````
+1. You are an expert software engineer working in a repository to fix a reported issue.
+2. 
+3. Your task is to read the issue description, inspect the relevant source code, and implement the smallest correct patch.
+4. 
+5. ## Repository
+6. - Repo: pallets/werkzeug
+7. - Local repo: /tmp/bugbash_feature-werkzeug-ttl_age_precision-data_handling-98736091_goldeneye_9kag5wp6/repo  (read & edit files here)
+8. - Docker container: bugbash-08bb95f7  (test here, repo mounted at /repo)
+9. 
+10. ## Problem Statement
+11. ### Age header lost after setting it with a timedelta
+12. 
+13. After upgrading to the latest dev version I'm seeing a weird issue where the `Age` header on my responses seems to just vanish.
+14. 
+15. I'm building a caching proxy and I set the age on the response object using a `timedelta` — something like `response.age = timedelta(days=1, seconds=185)`. This used to work fine, but now when I read it back, `response.age` returns `None`. The header just seems to disappear.
+16. 
+17. I noticed in my logs that the raw header value looks slightly different than before — it has a decimal point in it now? Like `86585.0` instead of `86585`. Not sure if that matters but I thought the Age header was supposed to be a plain integer per the HTTP spec.
+18. 
+19. I tried setting the age as a plain integer like `response.age = 3600` and that still works fine. It's only when I pass a timedelta that it breaks. It's like the value gets written out but can't be read back.
+20. 
+21. This is blocking my deployment because our caching logic relies on being able to round-trip the age value. Maybe something changed in how durations are converted? Could it be a Python version thing? I'm on 3.10.
+22. 
+23. I wonder if this is related to some floating point change or maybe a serialization format issue. It was definitely working in the previous release.
+24. 
+25. **Environment:**
+26. - Python 3.10
+27. - Latest werkzeug dev
+28. - Ubuntu 22.04
+29. 
+30. ## Setup (if needed)
+31. ```bash
+32. docker exec bugbash-08bb95f7 bash -c "cd /repo && pip install -e '.[dev]'"
+33. ```
+34. 
+35. ## Testing
+36. Files are bind-mounted — edits in /tmp/bugbash_feature-werkzeug-ttl_age_precision-data_handling-98736091_goldeneye_9kag5wp6/repo are immediately visible
+37. in the container. No sync step is needed.
+38. ```bash
+39. docker exec bugbash-08bb95f7 bash -c "cd /repo && python3 -m pytest tests/test_wrappers.py::test_common_response_descriptors -xvs"
+40. ```
+41. 
+42. ## Workflow
+43. 1. **Explore**: Read and explore the source code at /tmp/bugbash_feature-werkzeug-ttl_age_precision-data_handling-98736091_goldeneye_9kag5wp6/repo.
+44.    Do NOT read test files (anything under `tests/`, `test/`, or files starting with `test_`). Locate the bug from the issue description and source code logic, not from test expectations.
+45. 2. **Root Cause**: Analyze the problem statement to identify the root cause.
+46. 3. **Fix the Bug**: Edit the necessary files in /tmp/bugbash_feature-werkzeug-ttl_age_precision-data_handling-98736091_goldeneye_9kag5wp6/repo.
+47. 4. **Validate**: Run tests to confirm your fix works and nothing else breaks:
+48.    docker exec bugbash-08bb95f7 bash -c "cd /repo && python3 -m pytest tests/test_wrappers.py::test_common_response_descriptors -xvs"
+49. 5. **Iterate** until all tests pass.
+50. 6. **Final Patch**: Run `cd /tmp/bugbash_feature-werkzeug-ttl_age_precision-data_handling-98736091_goldeneye_9kag5wp6/repo && git diff` to output the final patch.
+51. 
+52. IMPORTANT:
+53. - Only modify files necessary to fix the bug.
+54. - Do NOT refactor or change unrelated code.
+55. - Ensure ALL existing tests still pass.
+56.
+````
+
+</details>
+
+
+---
+
+<sub>⏱️ 14s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_feature-werkzeug-ttl_age_precision-data_handling-98736091_goldeneye_9kag5wp6/repo/case_metadata.json.**
+
+/tmp/bugbash_feature-werkzeug-ttl_age_precision-data_handling-98736091_goldeneye_9kag5wp6/repo/case_metadata.json
+
+```
+File too large to read at once (78.9 KB). Consider using the grep tool to search within the file, or view with view_range to read specific sections.
+```
+
+
+---
+
+<sub>⏱️ 14s</sub>
+
+### ✅ `bash`
+
+**Check repo status**
+
+$ cd /tmp/bugbash_feature-werkzeug-ttl_age_precision-data_handling-98736091_goldeneye_9kag5wp6/repo && git --no-pager status --short
+
+```
+?? final_prompt.txt
+<exited with exit code 0>
+```
+
+
+---
+
+<sub>⏱️ 26s</sub>
+
+### 💬 Copilot
+
+I found the regression path around response header descriptors and am narrowing it down now.
+
+---
+
+<sub>⏱️ 26s</sub>
+
+### ✅ `rg`
+
+**/tmp/bugbash_feature-werkzeug-ttl_age_precision-data_handling-98736091_goldeneye_9kag5wp6/repo/src**
+
+<details>
+<summary>Arguments</summary>
+
+```json
+{
+  "pattern": "\\bage\\b|timedelta|dump_age|parse_age",
+  "path": "/tmp/bugbash_feature-werkzeug-ttl_age_precision-data_handling-98736091_goldeneye_9kag5wp6/repo/src",
+  "output_mode": "content",
+  "n": true,
+  "glob": "*.py",
+  "head_limit": 200
+}
+```
+
+</details>
+
+<details>
+<summary>34 lines</summary>
+
+```
+/tmp/bugbash_feature-werkzeug-ttl_age_precision-data_handling-98736091_goldeneye_9kag5wp6/repo/src/werkzeug/http.py:from datetime import timedelta
+/tmp/bugbash_feature-werkzeug-ttl_age_precision-data_handling-98736091_goldeneye_9kag5wp6/repo/src/werkzeug/http.py:def parse_age(value: str | None = None) -> timedelta | None:
+/tmp/bugbash_feature-werkzeug-ttl_age_precision-data_handling-98736091_goldeneye_9kag5wp6/repo/src/werkzeug/http.py:    """Parses a base-10 integer count of seconds into a timedelta.
+/tmp/bugbash_feature-werkzeug-ttl_age_precision-data_handling-98736091_goldeneye_9kag5wp6/repo/src/werkzeug/http.py:    :return: a :class:`datetime.timedelta` object or `None`.
+/tmp/bugbash_feature-werkzeug-ttl_age_precision-data_handling-98736091_goldeneye_9kag5wp6/repo/src/werkzeug/http.py:        return timedelta(seconds=seconds)
+/tmp/bugbash_feature-werkzeug-ttl_age_precision-data_handling-98736091_goldeneye_9kag5wp6/repo/src/werkzeug/http.py:def dump_age(age: timedelta | int | None = None) -> str | None:
+/tmp/bugbash_feature-werkzeug-ttl_age_precision-data_handling-98736091_goldeneye_9kag5wp6/repo/src/werkzeug/http.py:    :param age: should be an integer number of seconds,
+/tmp/bugbash_feature-werkzeug-ttl_age_precision-data_handling-98736091_goldeneye_9kag5wp6/repo/src/werkzeug/http.py:                a :class:`datetime.timedelta` object, or,
+/tmp/bugbash_feature-werkzeug-ttl_age_precision-data_handling-98736091_goldeneye_9kag5wp6/repo/src/werkzeug/http.py:                if the age is unknown, `None` (default).
+/tmp/bugbash_feature-werkzeug-ttl_age_precision-data_handling-98736091_goldeneye_9kag5wp6/repo/src/werkzeug/http.py:        Preserves sub-second precision from timedelta values.
+/tmp/bugbash_feature-werkzeug-ttl_age_precision-data_handling-98736091_goldeneye_9kag5wp6/repo/src/werkzeug/http.py:    if age is None:
+/tmp/bugbash_feature-werkzeug-ttl_age_precision-data_handling-98736091_goldeneye_9kag5wp6/repo/src/werkzeug/http.py:    if isinstance(age, timedelta):
+/tmp/bugbash_feature-werkzeug-ttl_age_precision-data_handling-98736091_goldeneye_9kag5wp6/repo/src/werkzeug/http.py:        age = age.total_seconds()
+/tmp/bugbash_feature-werkzeug-ttl_age_precision-data_handling-98736091_goldeneye_9kag5wp6/repo/src/werkzeug/http.py:        age = int(age)
+/tmp/bugbash_feature-werkzeug-ttl_age_precision-data_handling-98736091_goldeneye_9kag5wp6/repo/src/werkzeug/http.py:    if age < 0:
+/tmp/bugbash_feature-werkzeug-ttl_age_precision-data_handling-98736091_goldeneye_9kag5wp6/repo/src/werkzeug/http.py:        raise ValueError("age cannot be negative")
+/tmp/bugbash_feature-werkzeug-ttl_age_precision-data_handling-98736091_goldeneye_9kag5wp6/repo/src/werkzeug/http.py:    return str(age)
+/tmp/bugbash_feature-werkzeug-ttl_age_precision-data_handling-98736091_goldeneye_9kag5wp6/repo/src/werkzeug/http.py:    max_age: timedelta | int | None = None,
+/tmp/bugbash_feature-werkzeug-ttl_age_precision-data_handling-98736091_goldeneye_9kag5wp6/repo/src/werkzeug/http.py:                    browser session.  Additionally `timedelta` objects
+/tmp/bugbash_feature-werkzeug-ttl_age_precision-data_handling-98736091_goldeneye_9kag5wp6/repo/src/werkzeug/http.py:    if isinstance(max_age, timedelta):
+/tmp/bugbash_feature-werkzeug-ttl_age_precision-data_handling-98736091_goldeneye_9kag5wp6/repo/src/werkzeug/test.py:            max_age=int(params["max-age"] or 0) if "max-age" in params else None,
+/tmp/bugbash_feature-werkzeug-ttl_age_precision-data_handling-98736091_goldeneye_9kag5wp6/repo/src/werkzeug/middleware/shared_data.py:                ("Cache-Control", f"max-age={timeout}, public"),
+/tmp/bugbash_feature-werkzeug-ttl_age_precision-data_handling-98736091_goldeneye_9kag5wp6/repo/src/werkzeug/serving.py:from datetime import timedelta
+/tmp/bugbash_feature-werkzeug-ttl_age_precision-data_handling-98736091_goldeneye_9kag5wp6/repo/src/werkzeug/serving.py:        .not_valid_after(dt.now(timezone.utc) + timedelta(days=365))
+/tmp/bugbash_feature-werkzeug-ttl_age_precision-data_handling-98736091_goldeneye_9kag5wp6/repo/src/werkzeug/sansio/response.py:from datetime import timedelta
+/tmp/bugbash_feature-werkzeug-ttl_age_precision-data_handling-98736091_goldeneye_9kag5wp6/repo/src/werkzeug/sansio/response.py:from ..http import dump_age
+/tmp/bugbash_feature-werkzeug-ttl_age_precision-data_handling-98736091_goldeneye_9kag5wp6/repo/src/werkzeug/sansio/response.py:from ..http import parse_age
+/tmp/bugbash_feature-werkzeug-ttl_age_precision-data_handling-98736091_goldeneye_9kag5wp6/repo/src/werkzeug/sansio/response.py:        max_age: timedelta | int | None = None,
+/tmp/bugbash_feature-werkzeug-ttl_age_precision-data_handling-98736091_goldeneye_9kag5wp6/repo/src/werkzeug/sansio/response.py:    age = header_property(
+/tmp/bugbash_feature-werkzeug-ttl_age_precision-data_handling-98736091_goldeneye_9kag5wp6/repo/src/werkzeug/sansio/response.py:        parse_age,
+/tmp/bugbash_feature-werkzeug-ttl_age_precision-data_handling-98736091_goldeneye_9kag5wp6/repo/src/werkzeug/sansio/response.py:        dump_age,  # type: ignore
+/tmp/bugbash_feature-werkzeug-ttl_age_precision-data_handling-98736091_goldeneye_9kag5wp6/repo/src/werkzeug/sansio/response.py:        return datetime.now(timezone.utc) + timedelta(seconds=seconds)
+/tmp/bugbash_feature-werkzeug-ttl_age_precision-data_handling-98736091_goldeneye_9kag5wp6/repo/src/werkzeug/sansio/response.py:        doc="The maximum age in seconds the access control settings can be cached for.",
+/tmp/bugbash_feature-werkzeug-ttl_age_precision-data_handling-98736091_goldeneye_9kag5wp6/repo/src/werkzeug/datastructures/cache_control.py:    max_age: int | None = cache_control_property("max-age", None, int)
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 26s</sub>
+
+### ✅ `bash`
+
+**Run targeted pytest in container**
+
+$ cd /tmp/bugbash_feature-werkzeug-ttl_age_precision-data_handling-98736091_goldeneye_9kag5wp6/repo && docker run --rm -v "$(pwd):/repo" -w /repo "$DEPS_IMAGE" python3 -m pytest tests/test_wrappers.py::test_common_response_descriptors -xvs
+
+```
+docker: invalid reference format
+
+Run 'docker run --help' for more information
+<exited with exit code 125>
+```
+
+
+---
+
+<sub>⏱️ 34s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_feature-werkzeug-ttl_age_precision-data_handling-98736091_goldeneye_9kag5wp6/repo/src/werkzeug/http.py.**
+
+/tmp/bugbash_feature-werkzeug-ttl_age_precision-data_handling-98736091_goldeneye_9kag5wp6/repo/src/werkzeug/http.py (lines 650-740)
+
+<details>
+<summary>91 lines</summary>
+
+```
+650.     for pk, pv in parts:
+651.         if pk[-1] == "*":
+652.             # key*=charset''value becomes key=value, where value is percent encoded
+653.             pk = pk[:-1]
+654.             match = _charset_value_re.match(pv)
+655. 
+656.             if match:
+657.                 # If there is a valid charset marker in the value, split it off.
+658.                 encoding, pv = match.groups()
+659.                 # This might be the empty string, handled next.
+660.                 encoding = encoding.lower()
+661. 
+662.             # No charset marker, or marker with empty charset value.
+663.             if not encoding:
+664.                 encoding = continued_encoding
+665. 
+666.             # A safe list of encodings. Modern clients should only send ASCII or UTF-8.
+667.             # This list will not be extended further. An invalid encoding will leave the
+668.             # value quoted.
+669.             if encoding in {"ascii", "us-ascii", "utf-8", "iso-8859-1"}:
+670.                 # Continuation parts don't require their own charset marker. This is
+671.                 # looser than the RFC, it will persist across different keys and allows
+672.                 # changing the charset during a continuation. But this implementation is
+673.                 # much simpler than tracking the full state.
+674.                 continued_encoding = encoding
+675.                 # invalid bytes are replaced during unquoting
+676.                 pv = unquote(pv, encoding=encoding)
+677. 
+678.         # Remove quotes. At this point the value cannot be empty or a single quote.
+679.         if pv[0] == pv[-1] == '"':
+680.             # HTTP headers use slash, multipart form data uses percent
+681.             pv = pv[1:-1].replace("\\\\", "\\").replace('\\"', '"').replace("%22", '"')
+682. 
+683.         match = _continuation_re.search(pk)
+684. 
+685.         if match:
+686.             # key*0=a; key*1=b becomes key=ab
+687.             pk = pk[: match.start()]
+688.             options[pk] = options.get(pk, "") + pv
+689.         else:
+690.             options[pk] = pv
+691. 
+692.     return value, options
+693. 
+694. 
+695. _q_value_re = re.compile(r"-?\d+(\.\d+)?", re.ASCII)
+696. _TAnyAccept = t.TypeVar("_TAnyAccept", bound="ds.Accept")
+697. 
+698. 
+699. @t.overload
+700. def parse_accept_header(value: str | None) -> ds.Accept: ...
+701. 
+702. 
+703. @t.overload
+704. def parse_accept_header(value: str | None, cls: type[_TAnyAccept]) -> _TAnyAccept: ...
+705. 
+706. 
+707. def parse_accept_header(
+708.     value: str | None, cls: type[_TAnyAccept] | None = None
+709. ) -> _TAnyAccept:
+710.     """Parse an ``Accept`` header according to
+711.     `RFC 9110 <https://httpwg.org/specs/rfc9110.html#field.accept>`__.
+712. 
+713.     Returns an :class:`.Accept` instance, which can sort and inspect items based on
+714.     their quality parameter. When parsing ``Accept-Charset``, ``Accept-Encoding``, or
+715.     ``Accept-Language``, pass the appropriate :class:`.Accept` subclass.
+716. 
+717.     :param value: The header value to parse.
+718.     :param cls: The :class:`.Accept` class to wrap the result in.
+719.     :return: An instance of ``cls``.
+720. 
+721.     .. versionchanged:: 2.3
+722.         Parse according to RFC 9110. Items with invalid ``q`` values are skipped.
+723.     """
+724.     if cls is None:
+725.         cls = t.cast(type[_TAnyAccept], ds.Accept)
+726. 
+727.     if not value:
+728.         return cls(None)
+729. 
+730.     result = []
+731. 
+732.     for item in parse_list_header(value):
+733.         item, options = parse_options_header(item)
+734. 
+735.         if "q" in options:
+736.             # pop q, remaining options are reconstructed
+737.             q_str = options.pop("q").strip()
+738. 
+739.             if _q_value_re.fullmatch(q_str) is None:
+740.                 # ignore an invalid q
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 34s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_feature-werkzeug-ttl_age_precision-data_handling-98736091_goldeneye_9kag5wp6/repo/src/werkzeug/sansio/response.py.**
+
+/tmp/bugbash_feature-werkzeug-ttl_age_precision-data_handling-98736091_goldeneye_9kag5wp6/repo/src/werkzeug/sansio/response.py (lines 280-360)
+
+<details>
+<summary>81 lines</summary>
+
+```
+280.             partitioned=partitioned,
+281.         )
+282. 
+283.     @property
+284.     def is_json(self) -> bool:
+285.         """Check if the mimetype indicates JSON data, either
+286.         :mimetype:`application/json` or :mimetype:`application/*+json`.
+287.         """
+288.         mt = self.mimetype
+289.         return mt is not None and (
+290.             mt == "application/json"
+291.             or mt.startswith("application/")
+292.             and mt.endswith("+json")
+293.         )
+294. 
+295.     # Common Descriptors
+296. 
+297.     @property
+298.     def mimetype(self) -> str | None:
+299.         """The mimetype (content type without charset etc.)"""
+300.         ct = self.headers.get("content-type")
+301. 
+302.         if ct:
+303.             return ct.split(";")[0].strip()
+304.         else:
+305.             return None
+306. 
+307.     @mimetype.setter
+308.     def mimetype(self, value: str) -> None:
+309.         self.headers["Content-Type"] = get_content_type(value, "utf-8")
+310. 
+311.     @property
+312.     def mimetype_params(self) -> dict[str, str]:
+313.         """The mimetype parameters as dict. For example if the
+314.         content type is ``text/html; charset=utf-8`` the params would be
+315.         ``{'charset': 'utf-8'}``.
+316. 
+317.         .. versionadded:: 0.5
+318.         """
+319. 
+320.         def on_update(d: CallbackDict[str, str]) -> None:
+321.             self.headers["Content-Type"] = dump_options_header(self.mimetype, d)
+322. 
+323.         d = parse_options_header(self.headers.get("content-type", ""))[1]
+324.         return CallbackDict(d, on_update)
+325. 
+326.     location = header_property[str](
+327.         "Location",
+328.         doc="""The Location response-header field is used to redirect
+329.         the recipient to a location other than the Request-URI for
+330.         completion of the request or identification of a new
+331.         resource.""",
+332.     )
+333.     age = header_property(
+334.         "Age",
+335.         None,
+336.         parse_age,
+337.         dump_age,  # type: ignore
+338.         doc="""The Age response-header field conveys the sender's
+339.         estimate of the amount of time since the response (or its
+340.         revalidation) was generated at the origin server.
+341. 
+342.         Age values are non-negative decimal integers, representing time
+343.         in seconds.""",
+344.     )
+345.     content_type = header_property[str](
+346.         "Content-Type",
+347.         doc="""The Content-Type entity-header field indicates the media
+348.         type of the entity-body sent to the recipient or, in the case of
+349.         the HEAD method, the media type that would have been sent had
+350.         the request been a GET.""",
+351.     )
+352.     content_length = header_property(
+353.         "Content-Length",
+354.         None,
+355.         int,
+356.         str,
+357.         doc="""The Content-Length entity-header field indicates the size
+358.         of the entity-body, in decimal number of OCTETs, sent to the
+359.         recipient or, in the case of the HEAD method, the size of the
+360.         entity-body that would have been sent had the request been a
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 35s</sub>
+
+### ✅ `bash`
+
+**Inspect container env**
+
+$ cd /tmp/bugbash_feature-werkzeug-ttl_age_precision-data_handling-98736091_goldeneye_9kag5wp6/repo && printf 'DEPS_IMAGE=%s\n' "$DEPS_IMAGE" && docker ps --format '{{.Names}}' | head
+
+<details>
+<summary>6 lines</summary>
+
+```
+DEPS_IMAGE=
+bugbash-08bb95f7
+bugbash-bf3567d7
+bugbash-9f6d43a9
+bugbash-4a268a3c
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 42s</sub>
+
+### 💬 Copilot
+
+The bug is what it looked like: the header is being serialized as a float string, which the parser rightly rejects.
+
+---
+
+<sub>⏱️ 43s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_feature-werkzeug-ttl_age_precision-data_handling-98736091_goldeneye_9kag5wp6/repo/src/werkzeug/http.py.**
+
+/tmp/bugbash_feature-werkzeug-ttl_age_precision-data_handling-98736091_goldeneye_9kag5wp6/repo/src/werkzeug/http.py (lines 1180-1235)
+
+<details>
+<summary>56 lines</summary>
+
+```
+1180.     except ValueError:
+1181.         return None
+1182.     if seconds < 0:
+1183.         return None
+1184.     try:
+1185.         return timedelta(seconds=seconds)
+1186.     except OverflowError:
+1187.         return None
+1188. 
+1189. 
+1190. def dump_age(age: timedelta | int | None = None) -> str | None:
+1191.     """Formats the duration as a base-10 integer.
+1192. 
+1193.     :param age: should be an integer number of seconds,
+1194.                 a :class:`datetime.timedelta` object, or,
+1195.                 if the age is unknown, `None` (default).
+1196. 
+1197.     .. versionchanged:: 3.2
+1198.         Preserves sub-second precision from timedelta values.
+1199.     """
+1200.     if age is None:
+1201.         return None
+1202.     if isinstance(age, timedelta):
+1203.         age = age.total_seconds()
+1204.     else:
+1205.         age = int(age)
+1206. 
+1207.     if age < 0:
+1208.         raise ValueError("age cannot be negative")
+1209. 
+1210.     return str(age)
+1211. 
+1212. 
+1213. def is_resource_modified(
+1214.     environ: WSGIEnvironment,
+1215.     etag: str | None = None,
+1216.     data: bytes | None = None,
+1217.     last_modified: datetime | str | None = None,
+1218.     ignore_if_range: bool = True,
+1219. ) -> bool:
+1220.     """Convenience method for conditional requests.
+1221. 
+1222.     :param environ: the WSGI environment of the request to be checked.
+1223.     :param etag: the etag for the response for comparison.
+1224.     :param data: or alternatively the data of the response to automatically
+1225.                  generate an etag using :func:`generate_etag`.
+1226.     :param last_modified: an optional date of the last modification.
+1227.     :param ignore_if_range: If `False`, `If-Range` header will be taken into
+1228.                             account.
+1229.     :return: `True` if the resource was modified, otherwise `False`.
+1230. 
+1231.     .. versionchanged:: 2.0
+1232.         SHA-1 is used to generate an etag value for the data. MD5 may
+1233.         not be available in some environments.
+1234. 
+1235.     .. versionchanged:: 1.0.0
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 43s</sub>
+
+### ✅ `rg`
+
+**/tmp/bugbash_feature-werkzeug-ttl_age_precision-data_handling-98736091_goldeneye_9kag5wp6/repo/src**
+
+<details>
+<summary>Arguments</summary>
+
+```json
+{
+  "pattern": "Preserves sub-second precision|total_seconds\\(\\)",
+  "path": "/tmp/bugbash_feature-werkzeug-ttl_age_precision-data_handling-98736091_goldeneye_9kag5wp6/repo/src",
+  "output_mode": "content",
+  "n": true,
+  "glob": "*.py",
+  "head_limit": 100
+}
+```
+
+</details>
+
+```
+/tmp/bugbash_feature-werkzeug-ttl_age_precision-data_handling-98736091_goldeneye_9kag5wp6/repo/src/werkzeug/http.py:        Preserves sub-second precision from timedelta values.
+/tmp/bugbash_feature-werkzeug-ttl_age_precision-data_handling-98736091_goldeneye_9kag5wp6/repo/src/werkzeug/http.py:        age = age.total_seconds()
+/tmp/bugbash_feature-werkzeug-ttl_age_precision-data_handling-98736091_goldeneye_9kag5wp6/repo/src/werkzeug/http.py:        max_age = int(max_age.total_seconds())
+```
+
+
+---
+
+<sub>⏱️ 57s</sub>
+
+### ✅ `bash`
+
+**Run baseline targeted test in container**
+
+$ cd /tmp/bugbash_feature-werkzeug-ttl_age_precision-data_handling-98736091_goldeneye_9kag5wp6/repo && docker exec bugbash-08bb95f7 bash -lc 'cd /repo && python3 -m pytest tests/test_wrappers.py::test_common_response_descriptors -xvs'
+
+<details>
+<summary>39 lines</summary>
+
+```
+============================= test session starts ==============================
+platform linux -- Python 3.10.20, pytest-9.0.2, pluggy-1.6.0 -- /usr/local/bin/python3
+cachedir: .pytest_cache
+rootdir: /repo
+configfile: pyproject.toml
+plugins: timeout-2.4.0, anyio-4.12.1
+collecting ... collected 1 item
+
+tests/test_wrappers.py::test_common_response_descriptors FAILED
+
+=================================== FAILURES ===================================
+_______________________ test_common_response_descriptors _______________________
+
+    def test_common_response_descriptors():
+        response = wrappers.Response()
+        response.mimetype = "text/html"
+        assert response.mimetype == "text/html"
+        assert response.content_type == "text/html; charset=utf-8"
+        assert response.mimetype_params == {"charset": "utf-8"}
+        response.mimetype_params["x-foo"] = "yep"
+        del response.mimetype_params["charset"]
+        assert response.content_type == "text/html; x-foo=yep"
+    
+        now = datetime.now(timezone.utc).replace(microsecond=0)
+    
+        assert response.content_length is None
+        response.content_length = "42"
+        assert response.content_length == 42
+    
+        for attr in "date", "expires":
+            assert getattr(response, attr) is None
+            setattr(response, attr, now)
+            assert getattr(response, attr) == now
+    
+        assert response.age is None
+        age_td = timedelta(days=1, minutes=3, seconds=5)
+        response.age = age_td
+>       assert response.age == age_td
+E       assert None == datetime.timedelta(days=1, seconds=185)
+E        +  where None = <Response 0 bytes [200 OK]>.age
+
+tests/test_wrappers.py:750: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_wrappers.py::test_common_response_descriptors - assert None...
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+============================== 1 failed in 0.34s ===============================
+<exited with exit code 1>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 1m 14s</sub>
+
+### 💬 Copilot
+
+I’ve got the fix pinned down and am making the minimal change now.
+
+---
+
+<sub>⏱️ 1m 14s</sub>
+
+### ✅ `apply_patch`
+
+<details>
+<summary>Arguments</summary>
+
+```json
+"*** Begin Patch\n*** Update File: /tmp/bugbash_feature-werkzeug-ttl_age_precision-data_handling-98736091_goldeneye_9kag5wp6/repo/src/werkzeug/http.py\n@@\n-    .. versionchanged:: 3.2\n-        Preserves sub-second precision from timedelta values.\n+    .. versionchanged:: 3.2\n+        ``timedelta`` values are converted to integer seconds.\n@@\n     if age is None:\n         return None\n     if isinstance(age, timedelta):\n         age = age.total_seconds()\n-    else:\n-        age = int(age)\n \n     if age < 0:\n         raise ValueError(\"age cannot be negative\")\n \n-    return str(age)\n+    return str(int(age))\n*** End Patch\n"
+```
+
+</details>
+
+```
+Modified 1 file(s): /tmp/bugbash_feature-werkzeug-ttl_age_precision-data_handling-98736091_goldeneye_9kag5wp6/repo/src/werkzeug/http.py
+```
+
+
+---
+
+<sub>⏱️ 1m 25s</sub>
+
+### ✅ `apply_patch`
+
+<details>
+<summary>Arguments</summary>
+
+```json
+"*** Begin Patch\n*** Update File: /tmp/bugbash_feature-werkzeug-ttl_age_precision-data_handling-98736091_goldeneye_9kag5wp6/repo/src/werkzeug/http.py\n@@\n     if age is None:\n         return None\n     if isinstance(age, timedelta):\n         age = age.total_seconds()\n+    else:\n+        age = int(age)\n \n     if age < 0:\n         raise ValueError(\"age cannot be negative\")\n*** End Patch\n"
+```
+
+</details>
+
+```
+Modified 1 file(s): /tmp/bugbash_feature-werkzeug-ttl_age_precision-data_handling-98736091_goldeneye_9kag5wp6/repo/src/werkzeug/http.py
+```
+
+
+---
+
+<sub>⏱️ 1m 52s</sub>
+
+### ✅ `bash`
+
+**Run wrapper and full test suite**
+
+$ cd /tmp/bugbash_feature-werkzeug-ttl_age_precision-data_handling-98736091_goldeneye_9kag5wp6/repo && docker exec bugbash-08bb95f7 bash -lc 'cd /repo && python3 -m pytest tests/test_wrappers.py -q && python3 -m pytest -q'
+
+<details>
+<summary>19 lines</summary>
+
+```
+........................................................................ [ 77%]
+.....................                                                    [100%]
+93 passed in 0.15s
+........................................................................ [  7%]
+........................................................................ [ 14%]
+........................................................................ [ 21%]
+........................................................................ [ 29%]
+........................................................................ [ 36%]
+........................................................................ [ 43%]
+........................................................................ [ 51%]
+........................................................................ [ 58%]
+........................................................................ [ 65%]
+........................................................................ [ 73%]
+........................................................................ [ 80%]
+........................................................................ [ 87%]
+........................................................................ [ 95%]
+................................................                         [100%]
+984 passed in 10.16s
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 1m 59s</sub>
+
+### 💬 Copilot
+
+The fix is in and the regression is gone; I’m just capturing the final patch state.
+
+---
+
+<sub>⏱️ 1m 59s</sub>
+
+### ✅ `bash`
+
+**Show final patch**
+
+$ cd /tmp/bugbash_feature-werkzeug-ttl_age_precision-data_handling-98736091_goldeneye_9kag5wp6/repo && git --no-pager diff
+
+<details>
+<summary>19 lines</summary>
+
+```diff
+diff --git a/src/werkzeug/http.py b/src/werkzeug/http.py
+index 5a16f0d..2672c7a 100644
+--- a/src/werkzeug/http.py
++++ b/src/werkzeug/http.py
+@@ -1195,7 +1195,7 @@ def dump_age(age: timedelta | int | None = None) -> str | None:
+                 if the age is unknown, `None` (default).
+ 
+     .. versionchanged:: 3.2
+-        Preserves sub-second precision from timedelta values.
++        ``timedelta`` values are converted to integer seconds.
+     """
+     if age is None:
+         return None
+@@ -1207,7 +1207,7 @@ def dump_age(age: timedelta | int | None = None) -> str | None:
+     if age < 0:
+         raise ValueError("age cannot be negative")
+ 
+-    return str(age)
++    return str(int(age))
+ 
+ 
+ def is_resource_modified(
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 2m 7s</sub>
+
+### 💬 Copilot
+
+**Fixed.** In `src/werkzeug/http.py`, `dump_age()` now emits integer seconds for `timedelta` values again, so `response.age = timedelta(...)` produces a valid `Age` header and round-trips correctly instead of disappearing after being serialized as something like `86585.0`.
+
+---
+
+<sub>Generated by [GitHub Copilot CLI](https://github.com/features/copilot/cli)</sub>
