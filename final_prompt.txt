@@ -1,0 +1,55 @@
+You are an expert software engineer working in a repository to fix a reported issue.
+
+Your task is to read the issue description, inspect the relevant source code, and implement the smallest correct patch.
+
+## Repository
+- Repo: pallets/werkzeug
+- Local repo: /tmp/bugbash_feature-werkzeug-ttl_age_precision-data_handling-98736091_claude-sonnet-4.6_qdlvpd60/repo  (read & edit files here)
+- Docker container: bugbash-9f6d43a9  (test here, repo mounted at /repo)
+
+## Problem Statement
+### Age header lost after setting it with a timedelta
+
+After upgrading to the latest dev version I'm seeing a weird issue where the `Age` header on my responses seems to just vanish.
+
+I'm building a caching proxy and I set the age on the response object using a `timedelta` — something like `response.age = timedelta(days=1, seconds=185)`. This used to work fine, but now when I read it back, `response.age` returns `None`. The header just seems to disappear.
+
+I noticed in my logs that the raw header value looks slightly different than before — it has a decimal point in it now? Like `86585.0` instead of `86585`. Not sure if that matters but I thought the Age header was supposed to be a plain integer per the HTTP spec.
+
+I tried setting the age as a plain integer like `response.age = 3600` and that still works fine. It's only when I pass a timedelta that it breaks. It's like the value gets written out but can't be read back.
+
+This is blocking my deployment because our caching logic relies on being able to round-trip the age value. Maybe something changed in how durations are converted? Could it be a Python version thing? I'm on 3.10.
+
+I wonder if this is related to some floating point change or maybe a serialization format issue. It was definitely working in the previous release.
+
+**Environment:**
+- Python 3.10
+- Latest werkzeug dev
+- Ubuntu 22.04
+
+## Setup (if needed)
+```bash
+docker exec bugbash-9f6d43a9 bash -c "cd /repo && pip install -e '.[dev]'"
+```
+
+## Testing
+Files are bind-mounted — edits in /tmp/bugbash_feature-werkzeug-ttl_age_precision-data_handling-98736091_claude-sonnet-4.6_qdlvpd60/repo are immediately visible
+in the container. No sync step is needed.
+```bash
+docker exec bugbash-9f6d43a9 bash -c "cd /repo && python3 -m pytest tests/test_wrappers.py::test_common_response_descriptors -xvs"
+```
+
+## Workflow
+1. **Explore**: Read and explore the source code at /tmp/bugbash_feature-werkzeug-ttl_age_precision-data_handling-98736091_claude-sonnet-4.6_qdlvpd60/repo.
+   Do NOT read test files (anything under `tests/`, `test/`, or files starting with `test_`). Locate the bug from the issue description and source code logic, not from test expectations.
+2. **Root Cause**: Analyze the problem statement to identify the root cause.
+3. **Fix the Bug**: Edit the necessary files in /tmp/bugbash_feature-werkzeug-ttl_age_precision-data_handling-98736091_claude-sonnet-4.6_qdlvpd60/repo.
+4. **Validate**: Run tests to confirm your fix works and nothing else breaks:
+   docker exec bugbash-9f6d43a9 bash -c "cd /repo && python3 -m pytest tests/test_wrappers.py::test_common_response_descriptors -xvs"
+5. **Iterate** until all tests pass.
+6. **Final Patch**: Run `cd /tmp/bugbash_feature-werkzeug-ttl_age_precision-data_handling-98736091_claude-sonnet-4.6_qdlvpd60/repo && git diff` to output the final patch.
+
+IMPORTANT:
+- Only modify files necessary to fix the bug.
+- Do NOT refactor or change unrelated code.
+- Ensure ALL existing tests still pass.
